@@ -2,8 +2,8 @@
 // pdf.js is imported only when a PDF is actually uploaded, so normal page loads stay light.
 // Errors are thrown as Error("password" | "scanned" | "notpdf") so the UI can explain them.
 
-const LIB_URL = new URL("../vendor/pdfjs/pdf.min.mjs", import.meta.url).href;
-const WORKER_URL = new URL("../vendor/pdfjs/pdf.worker.min.mjs", import.meta.url).href;
+const LIB_URL = new URL("../vendor/pdfjs/pdf.min.js", import.meta.url).href;
+const WORKER_URL = new URL("../vendor/pdfjs/pdf.worker.min.js", import.meta.url).href;
 const CMAP_URL = new URL("../vendor/pdfjs/cmaps/", import.meta.url).href;
 
 let libPromise = null;
