@@ -49,6 +49,19 @@ test("a PDF without a text layer is reported as scanned", async () => {
   await assert.rejects(pdfToText(bytes), /scanned/);
 });
 
+test("Promise.withResolvers is polyfilled for older browsers", async () => {
+  const native = Promise.withResolvers;
+  delete Promise.withResolvers;
+  try {
+    await import("../src/polyfills.js?fresh");
+    const { promise, resolve } = Promise.withResolvers();
+    resolve(42);
+    assert.equal(await promise, 42);
+  } finally {
+    if (native) Promise.withResolvers = native;
+  }
+});
+
 test("bytes that are not a PDF are rejected", async () => {
   await assert.rejects(pdfToText(new TextEncoder().encode("just some text, not a pdf")), /notpdf/);
 });
