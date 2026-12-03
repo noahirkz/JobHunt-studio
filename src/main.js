@@ -51,8 +51,10 @@ function getLead(id) {
   return S.leads.find((l) => l.id === id);
 }
 function save() {
-  if (!local) return;
-  if (!saveState(local, S)) toast("Couldn't save: the browser's storage is full or blocked. Download a backup in Settings.");
+  if (!local) return true;
+  if (saveState(local, S)) return true;
+  toast("Couldn't save: the browser's storage is full or blocked. Download a backup in Settings.");
+  return false;
 }
 let saveT;
 function saveSoon() {
@@ -504,11 +506,14 @@ function addProfile(name, text, file) {
   const id = uid("p");
   S.profiles.push({ id, name, text, file });
   S._cvProfile = id;
-  save();
+  const saved = save();
   render();
   document.getElementById(text ? "pname" : "ptext")?.focus();
-  toast("Profile added");
+  if (saved) toast("Profile added");
 }
+
+// A CV is a few pages; anything far longer is the wrong file and would overflow browser storage.
+const CV_MAX_CHARS = 100_000;
 
 /** Read the text of an uploaded CV. PDF support loads pdf.js only when a PDF is picked. */
 async function readCVFile(f) {
@@ -536,6 +541,7 @@ function cvReadMessage(err) {
     binary: "That file isn't plain text. Upload a PDF, Word (.docx), OpenDocument (.odt) or text file instead.",
     unsupported: "That file type isn't supported. Upload a PDF, Word (.docx), OpenDocument (.odt) or text file, or paste the text.",
     empty: "That file has no text in it.",
+    toolong: "That file is far too long for a CV. Upload just your CV (a few pages), or paste the text instead.",
   };
   return messages[err && err.message] || "Couldn't read that file. Try a PDF, .docx, .odt or .txt file.";
 }
@@ -566,6 +572,7 @@ document.addEventListener("change", async (e) => {
     try {
       const text = await readCVFile(f);
       if (!text.trim()) throw new Error("empty");
+      if (text.length > CV_MAX_CHARS) throw new Error("toolong");
       addProfile(f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, 60) || "Uploaded CV", text, f.name);
     } catch (err) {
       toast(cvReadMessage(err));
